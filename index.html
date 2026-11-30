@@ -56,7 +56,7 @@
     <label><input type="checkbox" id="whiteink" checked> 盖卡和充电宝内托印白墨</label>
     <span id="dims" class="small"></span>
   </div>
-  <details id="print"><summary>印刷颜色：牛皮纸原色、黑色或 PANTONE 7731 C</summary><div id="pgrid"></div></details>
+  <details id="print"><summary>印刷颜色：牛皮纸原色、黑色或 PANTONE 7733 C</summary><div id="pgrid"></div></details>
 </div>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
@@ -156,11 +156,11 @@ for (const [n, c] of Object.entries(BANKDATA.contents)) {
   add('bc:' + n, slab(c.poly || [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [], z0, z1), c.col, 'bankc');
 }
 
-// ---------- print colours (11-23, Dylan): each part in kraft, black or PANTONE 7731 C (the hang tag and tissue green) ----------
+// ---------- print colours (11-23, Dylan): each part in kraft, black or PANTONE 7733 C (the hang tag and tissue green; was 7731 C until 2026-11-30) ----------
 // Boards that show both faces get a thin skin on each face. +z is the face each blank is drawn from: the INSIDE of the
 // shell, the tray, the sleeve and the drawer. So a rolled wall shows the board's outside face on its rim and its inner
 // layer, as the real board does. Cut edges take the part's colour (Dylan, 11-23). Parts that show one face are coloured whole.
-const INK = {black:0x1f1f1f, green:0x228848}, INKNAME = {kraft:'牛皮纸原色', black:'黑色', green:'PANTONE 7731 C'};
+const INK = {black:0x1f1f1f, green:0x007041}, INKNAME = {kraft:'牛皮纸原色', black:'黑色', green:'PANTONE 7733 C'};
 // defaults = Dylan's scheme (11-23): the outer skin kraft outside and green inside; the cover card, divider and tray walls
 // green; the bank box's sleeve and drawer green; the rest kraft
 const PRINT_PARTS = [['外盒和内托盘'], ['shellOut', '外盒外面'], ['shellIn', '外盒里面', 'green'], ['card', '盖卡', 'green'],
@@ -191,15 +191,15 @@ for (const [g, grp] of Object.entries(BG)) for (const [n, p] of Object.entries(g
 if (objs['c:vest']) whole.push([objs['c:vest'], 'tissue']);           // the vest, as the packer leaves it: wrapped in tissue
 // How an ink really looks (Dylan, 11-23: "the green is very vibrant"). Ink is a transparent film, so on kraft the board
 // shows through: printed colour = the board under it x the ink's filter, where the filter is the ink's look on uncoated
-// white (7731 U, #58926B; black #2D2C2B) divided by that white (#F4F3EE). A flexo white base first is ~80 % opaque.
-// The swatch mode shows the Pantone chip on coated white (#228848). The tissue is dyed to 7731 C: shown as #228848, as in its artwork.
+// white (7733 U, estimated from 7733 C as #4D7D63; black #2D2C2B) divided by that white (#F4F3EE). A flexo white base first is ~80 % opaque.
+// The swatch mode shows the Pantone chip on coated white (#007041). The tissue is dyed to 7733 C: shown as #007041.
 const toLin = h => [h >> 16, (h >> 8) & 255, h & 255].map(c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 const toHex = l => l.map(c => { c = Math.max(0, Math.min(1, c)); return Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)); })
                     .reduce((a, c) => a * 256 + c, 0);
-const PAPERW = toLin(0xf4f3ee), FILT = {green: toLin(0x58926b).map((c, i) => c / PAPERW[i]), black: toLin(0x2d2c2b).map((c, i) => c / PAPERW[i])};
+const PAPERW = toLin(0xf4f3ee), FILT = {green: toLin(0x4d7d63).map((c, i) => c / PAPERW[i]), black: toLin(0x2d2c2b).map((c, i) => c / PAPERW[i])};
 let INKLOOK = 'white';                     // 'kraft' = printed straight on kraft, 'white' = over a white base, 'swatch' = the Pantone chip
 function hexFor(choice, colKey, key) {
-  if (key === 'tissue') return choice === 'kraft' ? 0xd8c29c : INK[choice];   // dyed to match 7731 C, as in the tissue artwork (Dylan, 11-23)
+  if (key === 'tissue') return choice === 'kraft' ? 0xd8c29c : INK[choice];   // dyed to match 7733 C (Dylan, 11-30)
   if (choice === 'kraft') return KRAFT[colKey];
   if (INKLOOK === 'swatch') return INK[choice];
   let base = toLin(KRAFT[colKey]);
@@ -398,7 +398,7 @@ function paint() {
   }
   const by = {black: [], green: []};
   for (const r of PRINT_PARTS) if (r.length > 1 && PRINT[r[0]] !== 'kraft') by[PRINT[r[0]]].push(r[1].replace(/ \(.*\)/, '').replace(', ', ' ').toLowerCase());
-  const said = [by.green.length ? 'PANTONE 7731 C：' + by.green.join('、') + '。' : '', by.black.length ? '黑色：' + by.black.join('、') + '。' : ''].filter(Boolean);
+  const said = [by.green.length ? 'PANTONE 7733 C：' + by.green.join('、') + '。' : '', by.black.length ? '黑色：' + by.black.join('、') + '。' : ''].filter(Boolean);
   const how = {kraft: '颜色按直接印在牛皮纸上的效果显示。', white: '颜色按先印白底再印色的效果显示。', swatch: '颜色按 Pantone 色卡显示（不是印在牛皮纸上的效果）。'}[INKLOOK];
   $('legend').textContent = (said.length ? said.join('') + '其余为牛皮纸原色。' + how : '全部为牛皮纸原色。') + '屏幕颜色仅供参考，以印刷说明和实物色样为准。红线为撕拉条刀线。';
 }
